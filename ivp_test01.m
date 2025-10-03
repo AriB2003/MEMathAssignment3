@@ -9,7 +9,7 @@ for step=logspace(-3,-0.5,10)
     plot(t_list, X_list, "--", DisplayName=string(h_avg));
     subplot(2,1,2);
     hold on
-    plot(t_list, X_list-solution01(t_list), "-", DisplayName=string(h_avg));
+    plot(t_list, X_list-solution01(t_list')', "-", DisplayName=string(h_avg));
 end
 subplot(2,1,1);
 legend()
