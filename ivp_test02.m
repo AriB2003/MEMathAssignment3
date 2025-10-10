@@ -12,8 +12,12 @@ for step=logspace(-3,-0.5,10)
     plot(t_list, X_list-solution02(t_list')', "-", DisplayName=string(h_avg));
 end
 subplot(2,1,1);
+xlabel("Time");
+ylabel("F(t)");
 legend()
 subplot(2,1,2);
+xlabel("Time");
+ylabel("Error");
 legend()
 
 function dXdt = rate_func02(t,X)
