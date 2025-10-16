@@ -37,23 +37,32 @@ function [Xn, exit_flag, num_eval] = multi_newton_solver(fun,Xn,solver_params)
     if isfield(solver_params,'numerical_diff')
         numerical_diff = solver_params.numerical_diff;
     end
-    %your code here
+    % 
     [Fxn, Jxn, num_eval] = eval(fun, Xn, numerical_diff);
     iterations = 0;
+    % Break if Fxn is small enough or determinant is close enough to 0)
     while any(abs(Fxn)>ftol) && det(Jxn*Jxn')~=0
-        iterations = iterations + 1;
-        Xn = Xn-Jxn\Fxn;
+    % Implement newton update
+        Xn = Xn - Jxn \ Fxn;
+
+        % Save old function for computing step size
         Fx0 = Fxn;
+
+        % Recompute function and Jacobian at new point
         [Fxn, Jxn, num_added] = eval(fun, Xn, numerical_diff);
-        num_eval = num_added + num_eval;
-        dx = norm(Fxn-Fx0);
-        if dx < dxtol || dx > dxmax
-            disp("Step size excessive")
-            break
+        num_eval = num_eval + num_added;
+
+        % Compute step size (change in function values)
+        dx = norm(Fxn - Fx0);
+
+        if dx < dxtol || dx > dxmax 
+            disp("Step size excessive") 
+            break 
         end
-        if iterations>1000
-            disp("Max iter exceeded")
-            break
+
+        if iterations>1000 
+            disp("Max iter exceeded") 
+            break 
         end
     end
     exit_flag = true;
@@ -62,6 +71,8 @@ function [Xn, exit_flag, num_eval] = multi_newton_solver(fun,Xn,solver_params)
     end
 end
 
+% Helper function to evaluate a function and its jacobian 
+% (for both numerical and analytical)
 function [F,J,num_eval] = eval(fun,X, numerical_diff)
     if numerical_diff
         F = fun(X);

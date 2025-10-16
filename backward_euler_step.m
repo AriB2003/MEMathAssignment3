@@ -12,7 +12,9 @@
 %num_evals: A count of the number of times that you called
 % rate_func_in when computing the next step
 function [XB,num_evals] = backward_euler_step(rate_func_in,t,XA,h)
+    % Write the equation for X(t+h) given X(t)
     back_euler_eq = @(X1) X1-h*rate_func_in(t+h,X1)-XA;
+    % Calculate X(t+h) using our multidimensional newton solver
     solver_params = struct();
     [XB, ~, num_evals] = multi_newton_solver(back_euler_eq, XA, solver_params);
 end

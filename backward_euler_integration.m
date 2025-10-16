@@ -14,12 +14,18 @@
 %num_evals: total number of calls made to rate_func_in during the integration
 function [t_list,X_list,h_avg, num_evals] = backward_euler_integration(rate_func_in,tspan,X0,h_ref)
     num_evals = 0;
+
+    % calculate the timesteps at which the numerical diff. method will be run
     t_delta = tspan(2)-tspan(1);
     N = ceil(t_delta/h_ref);
     h_avg = t_delta/N;
     t_list = (tspan(1):h_avg:tspan(2))';
+
+    % initialize storage structure for the X values
     X_list = zeros(N+1,length(X0));
     X_list(1,:) = X0;
+    
+    % run numerical differentiation method based on parameters given above
     for i=2:length(X_list)
         [X_next, evals]=backward_euler_step(rate_func_in, t_list(i-1), X_list(i-1,:)', h_avg);
         X_list(i,:) = X_next;

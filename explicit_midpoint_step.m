@@ -12,8 +12,9 @@
 %num_evals: A count of the number of times that you called
 % rate_func_in when computing the next step
 function [XB,num_evals] = explicit_midpoint_step(rate_func_in,t,XA,h)
-%your code here
+    % Calculate X(t+h)_.5 given X(t)
     XA_point5 = XA + (h/2)*rate_func_in(t, XA);
+    % Calculate X(t+h) given X(t) and X(t+h).5
     XB = XA + h*rate_func_in(t+(h/2), XA_point5);
     num_evals = 2;
 end

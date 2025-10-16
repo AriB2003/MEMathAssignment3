@@ -5,6 +5,8 @@
 %X: the input value of fun that we want to compute the derivative at
 %OUTPUTS:
 %J: approximation of Jacobian of fun at x
+%num_eval: A count of the number of times that you called
+%   fun when computing the next step
 function [J,num_eval] = approximate_jacobian(fun,X)
     m = length(fun(X));
     n = length(X);

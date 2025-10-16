@@ -1,22 +1,34 @@
+% Test single ODE using several integration methods
 % run_global_truncation(@rate_func01, @solution01, {@forward_euler_fixed_step_integration, @explicit_midpoint_fixed_step_integration})
 run_global_truncation(@rate_func01, @solution01, {@forward_euler_fixed_step_integration, @explicit_midpoint_fixed_step_integration, @backward_euler_integration, @implicit_midpoint_integration})
 % run_global_truncation(@rate_func02, @solution02, {@forward_euler_fixed_step_integration, @explicit_midpoint_fixed_step_integration, @backward_euler_integration, @implicit_midpoint_integration})
 
 function run_global_truncation(rate_func, solution_func, step_funcs)
+    % Time interval for integration
     t = [0.621,6.21];
+    % Range of step sizes to test
     h_range = logspace(-5,1,100);
+    % Preallocate arrays for error and function evaluations
     numerical = zeros(length(step_funcs),length(h_range));
     evals = zeros(length(step_funcs),length(h_range));
+
+    % Loop through each integration method
     for j = 1:length(step_funcs)
+        % Loop through each step size
         for i=1:length(h_range)
-            XA = solution_func(t(1));
-            XB = solution_func(t(2))';
-            step_func = step_funcs{j};
+            XA = solution_func(t(1));   % Initial true value
+            XB = solution_func(t(2))';  % True value at final time
+            step_func = step_funcs{j};  % Select solver
+            % Run solver
             [t_list,X_list,h_avg, num_evals] = step_func(rate_func,t,XA,h_range(i));
+            % Compute global truncation error at final time
             numerical(j,i) = norm(X_list(end, :)-XB);
+            % Store number of function evaluations
             evals(j,i) = num_evals;
         end
     end
+
+    % Plot global truncation error vs. step size
     figure;
     for j=1:length(step_funcs)
         filter_params = struct();
@@ -31,6 +43,7 @@ function run_global_truncation(rate_func, solution_func, step_funcs)
     axis([10^-5, 10^1,10^-16, 10^2]);
     legend("Location","northwest")
     
+    % Plot global truncation error vs. number of function calls
     figure;
     for j=1:length(step_funcs)
         filter_params = struct();
