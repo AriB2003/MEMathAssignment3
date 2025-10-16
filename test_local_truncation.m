@@ -1,5 +1,6 @@
 run_local_truncation(@rate_func01, @solution01, {@forward_euler_step, @explicit_midpoint_step})
-run_local_truncation(@rate_func02, @solution02, {@forward_euler_step, @explicit_midpoint_step})
+% run_local_truncation(@rate_func01, @solution01, {@forward_euler_step, @explicit_midpoint_step, @backward_euler_step, @implicit_midpoint_step})
+% run_local_truncation(@rate_func02, @solution02, {@forward_euler_step, @explicit_midpoint_step, @backward_euler_step, @implicit_midpoint_step})
 
 function run_local_truncation(rate_func, solution_func, step_funcs)
     t = 0.621;
@@ -21,10 +22,13 @@ function run_local_truncation(rate_func, solution_func, step_funcs)
     figure;
     loglog(h_range,analytical,".",DisplayName="analytical");
     hold on
+    filter_params = struct();
+    filter_params.max_xval = 10^-2;
+    [p,k] = loglog_fit(h_range,analytical,filter_params);
+    loglog(h_range,k*h_range.^p,"-",DisplayName="p = "+string(p)+"; k = "+string(k));
     for j=1:length(step_funcs)
-        filter_params = struct();
-        filter_params.max_xval = 1;
         loglog(h_range,numerical(j,:),".",DisplayName=replace(func2str(step_funcs{j}),"_"," "));
+        hold on
         [p,k] = loglog_fit(h_range,numerical(j,:),filter_params);
         loglog(h_range,k*h_range.^p,"-",DisplayName="p = "+string(p)+"; k = "+string(k));
     end
